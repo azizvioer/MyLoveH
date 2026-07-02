@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, My Love</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0d0d11;
+            color: #ffffff;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        #banner {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ff4d6d;
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.7);
+            margin-bottom: 10px;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+        }
+
+        #banner.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Container to keep canvas and letter perfectly stacked */
+        .container {
+            position: relative;
+            width: 500px;
+            height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            background-color: transparent;
+            cursor: default;
+            transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.5s ease;
+            position: absolute;
+            z-index: 2;
+        }
+
+        /* Interactive state once drawing is complete */
+        canvas.ready {
+            cursor: pointer;
+        }
+
+        /* The birthday letter hidden behind the heart */
+        #letter {
+            position: absolute;
+            width: 85%;
+            max-width: 400px;
+            text-align: center;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #fff1f3;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 2s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            background: rgba(255, 255, 255, 0.03);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 77, 109, 0.2);
+            box-shadow: 0 0 30px rgba(255, 77, 109, 0.05);
+        }
+
+        #letter.reveal {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #click-prompt {
+            color: #ffb3c1;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            letter-spacing: 2px;
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.9; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="banner">✨ HAPPY BIRTHDAY! ✨</div>
+    
+    <div class="container">
+        <canvas id="heartCanvas" width="500" height="450"></canvas>
+        
+        <div id="letter">
+            <p><strong>Happy Birthday, my love. ❤️</strong></p>
+            <p>I'm so grateful to have you in my life, and I hope this year brings you as much happiness and love as you deserve. Thank you for making my days brighter with your smile and your kindness.</p>
+            <p>On your special day, I want you to know how much you mean to me. No matter where life takes us, I'll always cherish every moment we share. May all your dreams come true, and may this new year of your life be filled with beautiful memories, laughter, and endless blessings.</p>
+            <p>Happy Birthday once again. I hope your day is as wonderful and unforgettable as you are. I love you, today and always. 🎉🎂❤️</p>
+        </div>
+    </div>
+
+    <div id="click-prompt" id="promptText">👉 CLICK THE HEART 👈</div>
+
+    <script>
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        const banner = document.getElementById('banner');
+        const letter = document.getElementById('letter');
+        const promptText = document.getElementById('click-prompt');
+
+        const width = canvas.width;
+        const height = canvas.height;
+        const centerX = width / 2;
+        const centerY = height / 2 - 20;
+
+        let progress = 0; 
+        let hOpacity = 0; 
+        let isReadyToClick = false;
+        let isOpened = false;
+        const totalPoints = 120; 
+
+        function getHeartPoint(t) {
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+            return { x: x * 12, y: -y * 12 }; 
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            // --- 1. TRACE THE HEART LINE ---
+            ctx.strokeStyle = '#ff4d6d';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#ff4d6d';
+
+            ctx.beginPath();
+            
+            const currentPoints = Math.floor(progress * totalPoints);
+            let currentX = centerX;
+            let currentY = centerY;
+
+            for (let i = 0; i <= currentPoints; i++) {
+                const t = -Math.PI + (i / totalPoints) * (2 * Math.PI);
+                const point = getHeartPoint(t);
+                
+                currentX = centerX + point.x;
+                currentY = centerY + point.y;
+
+                if (i === 0) {
+                    ctx.moveTo(currentX, currentY);
+                } else {
+                    ctx.lineTo(currentX, currentY);
+                }
+            }
+            ctx.stroke();
+
+            // --- 2. DRAW THE MOVING DRAWING TIP ---
+            if (progress < 1) {
+                ctx.save();
+                ctx.shadowBlur = 25;
+                ctx.shadowColor = '#fff';
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(currentX, currentY, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // --- 3. DROP IN THE BIG 'H' ---
+            if (progress >= 1) {
+                ctx.save();
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#ffb3c1';
+                ctx.fillStyle = `rgba(255, 255, 255, ${hOpacity})`;
+                ctx.font = 'bold 140px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('H', centerX, centerY + 10);
+                ctx.restore();
+
+                if (hOpacity < 1) hOpacity += 0.025;
+            }
+
+            // --- 4. READY FOR INTERACTION ---
+            if (hOpacity >= 1 && !isReadyToClick) {
+                isReadyToClick = true;
+                canvas.classList.add('ready');
+                promptText.style.opacity = '1'; // Show the "Click the heart" tip
+            }
+
+            // Control drawing speed
+            if (progress < 1) {
+                progress += 0.008;
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // --- CLICK EVENT TO OPEN THE HEART ---
+        canvas.addEventListener('click', () => {
+            if (isReadyToClick && !isOpened) {
+                isOpened = true;
+                
+                // Animate the canvas out of the way (breaks open, fades, and shrinks)
+                canvas.style.transform = 'scale(0.3) rotate(15deg)';
+                canvas.style.opacity = '0';
+                canvas.style.pointerEvents = 'none';
+                
+                // Hide the prompt text below
+                promptText.style.display = 'none';
+
+                // Fade in the letter and title banner smoothly
+                setTimeout(() => {
+                    letter.classList.add('reveal');
+                    banner.classList.add('show');
+                }, 400);
+            }
+        });
+
+        animate();
+    </script>
+</body>
+</html>
